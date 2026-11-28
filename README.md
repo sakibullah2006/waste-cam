@@ -13,6 +13,17 @@ dataset/TACO/     upstream TACO dataset repo; not used by the scripts
 AGENTS.md         rules for coding agents (CLAUDE.md imports it)
 ```
 
+## Quickstart (test the model after cloning)
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.10-3.12.
+```bash
+git clone <repo-url> && cd waste-cam
+uv sync
+uv run run.py --cam test/input/video/01.mp4   # sample video, no webcam needed; q quits
+uv run run.py                                 # live webcam instead
+```
+The first run exports the weights to OpenVINO (about a minute), then reuses the export.
+`--cam` takes a camera index or a path to any video file.
+
 ## Known issue: false positives
 The model labels people, plain backgrounds (curtain, shirt) and random objects as `paper` or `plastic`.
 Measured on `test/input/video/01.mp4` (conf 0.4, `best_v1.pt`): 33 person/curtain-sized boxes at imgsz 416 (the CPU default) vs 4 at 960 (the training size).
@@ -46,4 +57,4 @@ Test-split scores (`taco_pp_plus`, 123 images, imgsz 960):
 
 The file names follow the training runs, not the Kaggle version numbers (Kaggle version 2 no longer exists).
 The two are practically tied on the test split; `best_v2.pt` is marginally better on mAP50-95, but it does worse on webcam video (see Known issue), so use `best_v1.pt`.
-Both were trained at imgsz 960. The weights are gitignored; get them from the Kaggle dataset `garbage-weights-1`.
+Both were trained at imgsz 960. Both files are tracked in git (about 19 MB each), so a clone can run them. Other files in `weights/` (OpenVINO exports) are gitignored and regenerated on first run.

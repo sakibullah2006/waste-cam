@@ -7,7 +7,7 @@ from ultralytics import YOLO
 
 p = argparse.ArgumentParser()
 p.add_argument("--weights", default="weights/best_v1.pt")
-p.add_argument("--cam", type=int, default=0)
+p.add_argument("--cam", type=lambda s: int(s) if s.isdigit() else s, default=0, help="camera index or video file path")
 p.add_argument("--imgsz", type=int, default=960, help="960 = training size; lower = faster")
 p.add_argument("--conf", type=float, default=0.4)
 a = p.parse_args()

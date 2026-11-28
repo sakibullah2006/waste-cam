@@ -17,9 +17,11 @@ venv/
 # Notebooks
 .ipynb_checkpoints/
 
-# Model weights / exports
-weights/
+# Model weights / exports (the two trained weights are tracked so a clone can run)
+weights/*
 *.pt
+!weights/best_v1.pt
+!weights/best_v2.pt
 *.pth
 *.onnx
 *.engine
