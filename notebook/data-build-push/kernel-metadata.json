@@ -1,0 +1,11 @@
+{
+  "id": "sakibullah1210/data-build",
+  "title": "data-build",
+  "code_file": "data-build.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["sakibullah1210/taco-pp-plus"]
+}
