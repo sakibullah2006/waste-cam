@@ -1,0 +1,17 @@
+{
+ "id": "sakibullah1210/train-320",
+ "title": "train-320",
+ "code_file": "train-320.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [
+  "sakibullah1210/garbage-weights-1"
+ ],
+ "kernel_sources": [
+  "sakibullah1210/data-build",
+  "sakibullah1210/hard-negative-mining"
+ ]
+}
