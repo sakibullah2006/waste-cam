@@ -1,6 +1,28 @@
 # Plan: paper/plastic detector for an ESP32-CAM on a robot
 
-Status: plan only, nothing run yet. Updated 2026-12-08.
+Updated 2026-12-09.
+
+## Status
+
+| Step | Status |
+|---|---|
+| 1. Find ESP32 data | Done: [DATA_SOURCES.md](DATA_SOURCES.md). Roboflow licences still unverified, so none of those sets are used yet. |
+| 2. Data notebook | Done: Kaggle kernel `data-build` ([notebook/data-build-push/](../notebook/data-build-push/)). |
+| 3. Hard-negative mining | Done (round 1): kernel `hard-negative-mining` ([notebook/mine-push/](../notebook/mine-push/)). 224 hard negatives in `neg_pool`, 18 in val. |
+| 4. Train at 320 | Running: kernel `train-320` ([notebook/train-push/](../notebook/train-push/)), pushed 2026-12-09. Runs `yolo11s` freeze 0 and 10, and `yolo11m` freeze 0. |
+| 5. Score | Built into `train-320`; waiting for its output. |
+| 6. Repeat | Not started. |
+| 7. Server code | Mostly done in `guards.py`: newest-frame reader, floor area (`--floor-y`), person filter, ByteTrack with `--min-frames 3`, `agnostic_nms`, `max_det=5`, `--no-guards`. `run.py` exports OpenVINO on first run. Not yet tested on a real ESP32 stream. |
+| 8. Deploy `--conf` | Waiting for step 5. |
+
+Baseline to beat, `best_v1.pt` at imgsz 320 on `bg_only` (168 images, Kaggle output):
+
+| conf | false boxes per image | images with a box |
+|---|---|---|
+| 0.25 | 0.387 | 31% |
+| 0.4 | 0.143 | 14% |
+| 0.5 | 0.101 | 10% |
+| 0.6 | 0.054 | 5% |
 
 ## Problem
 The model labels skin, clothes, people and other objects as `paper` or `plastic`. Causes (details in [RESEARCH_FALSE_POSITIVES.md](RESEARCH_FALSE_POSITIVES.md)):
