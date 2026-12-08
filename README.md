@@ -32,6 +32,25 @@ Likely causes: inference size differs from training size, no webcam-style negati
 Ranked fixes and sources: [docs/RESEARCH_FALSE_POSITIVES.md](docs/RESEARCH_FALSE_POSITIVES.md).
 Short version: retrain at 416 with your own webcam frames (including empty-label negatives), then add runtime guards (person mask, box-area filter, higher `--conf`).
 
+## Tried and rejected
+Both were run on `test/input/video/01.mp4` (a person in front of a magenta curtain, holding a snack wrapper and a white paper sheet). Neither is good enough to replace the trained YOLO11s model; kept as reference code only.
+
+| Attempt | What it was | Result |
+|---|---|---|
+| `mirage/detect.py` | YOLO-World boxes + Mirage VLM crop classification | **Failed.** At the default `--conf 0.1` YOLO-World returns no boxes at all on this video (0 crops classified). At `--conf 0.01`, sampling 9 frames gives 11 crops: `paper` 9 / `plastic` 2, with 3 abstentions, and only 2 of the 11 come from the `paper` prompt. Mirage costs 3.4 s/crop, so it cannot run live on the CPU budget. |
+| `mira/run.py` | [MIRA-AI](https://huggingface.co/Jeremy341/MIRA-AI) `mira_exp019.pt` (YOLO11n, glass/metal/paper/plastic/trash), frames pre-resized to 320 px | **Failed.** 831 frames, 320x180, 13-23 FPS on CPU (it varies with machine load). `paper` 3 boxes, `plastic` 13. The only plastic hit lands on the person's head or the bottle, not the wrapper; the paper sheet is caught as `trash` at 0.37. Without `--max-area 0.15` it draws frame-filling `paper` boxes on the curtain; at 640 it is worse (483 `glass` boxes). Trained on tabletop/wild litter, not items held in hand, so it has the same domain gap as `best_v1.pt`. |
+
+## Collect your own training data
+The model needs frames from your own camera (see Known issue). Do this on the machine with the webcam:
+```bash
+uv run record.py --session room1_alice   # n=nothing held, p=paper, l=plastic, b=both, space=stop, q=quit
+uv run sample_frames.py                  # data/raw/<session>/*.mp4 -> data/frames/<session>/{images,labels}
+```
+- Record several clips per tag: `n` clips with nothing held (waving, different shirts, a white sheet or notebook that is not waste), and `p` / `l` clips with items at different distances, including motion blur.
+- One session = one room/lighting/person. Keep whole sessions out of training for the held-out test set.
+- `neg_*` frames get empty label files automatically. Label the other frames with boxes (YOLO format, 0=paper, 1=plastic) in CVAT, Roboflow or Label Studio, and label every item.
+- `data/` is gitignored. Upload `data/frames` to Kaggle as a dataset to train.
+
 ## Training and evaluation
 Always on Kaggle, never locally (see `AGENTS.md`). Use `notebook/garbage-model-kaggle.ipynb`.
 Local runs are limited to the webcam demos below.
@@ -56,5 +75,5 @@ Test-split scores (`taco_pp_plus`, 123 images, imgsz 960):
 | `best_v2.pt` | version 3 (identical file) | 0.382 | 0.292 |
 
 The file names follow the training runs, not the Kaggle version numbers (Kaggle version 2 no longer exists).
-The two are practically tied on the test split; `best_v2.pt` is marginally better on mAP50-95, but it does worse on webcam video (see Known issue), so use `best_v1.pt`.
+The two are practically tied on the test split; `best_v2.pt` is marginally better on mAP50-95, but on webcam video neither is reliable (see Known issue): `best_v1.pt` gives many wrong boxes, `best_v2.pt` almost no detections. `run.py` defaults to `best_v1.pt` for historical reasons, not because it was shown to be better.
 Both were trained at imgsz 960. Both files are tracked in git (about 19 MB each), so a clone can run them. Other files in `weights/` (OpenVINO exports) are gitignored and regenerated on first run.

@@ -30,8 +30,9 @@ weights/*
 *.ckpt
 *_openvino_model/
 
-# Datasets (TACO is its own nested git repo)
+# Datasets (TACO is its own nested git repo); data/ = your recorded webcam clips and frames
 dataset/
+data/
 
 # Ultralytics outputs
 runs/

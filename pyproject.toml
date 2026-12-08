@@ -8,12 +8,15 @@ dependencies = [
     "ultralytics",
     "openvino",
     "opencv-python",
+    "cactus-compute>=4.3.1",
+    "clip",
 ]
 
 # CPU-only torch wheels (no CUDA download)
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
+clip = { git = "https://github.com/ultralytics/CLIP.git" }
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
