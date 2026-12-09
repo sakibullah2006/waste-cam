@@ -42,3 +42,7 @@ runs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# generated test videos (see prep_video.py)
+test/output/
+test/input/video/*_esp32.mp4
