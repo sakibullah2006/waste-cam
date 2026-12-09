@@ -1,0 +1,15 @@
+{
+ "id": "sakibullah1210/auto-label-robot",
+ "title": "auto-label-robot",
+ "code_file": "auto-label-robot.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [
+  "sakibullah1210/robot-frames",
+  "sakibullah1210/train-320-weights"
+ ],
+ "kernel_sources": []
+}

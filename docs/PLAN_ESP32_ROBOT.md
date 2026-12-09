@@ -115,7 +115,7 @@ Rules for every source: check the licence before it goes into the published data
 8. **Pick deploy `--conf`** from the precision/recall curve, not from val at 0.001.
 
 ## Optional, off by default: robot capture
-`capture.py --session <name> --cam http://<ip>:81/stream` saves one frame every 3 s (skips near-duplicates) to `data/robot/<session>/` (git-ignored). Tested on a fake stream only. Next, not written: a Kaggle notebook that auto-labels the frames (large detector, negatives where it sees nothing) and a train step that adds them, with whole sessions held out for val.
+`capture.py --session <name> --cam http://<ip>:81/stream` saves one frame every 3 s (skips near-duplicates) to `data/robot/<session>/` (git-ignored). Tested on a fake stream only. Auto-labelling: Kaggle kernel `auto-label-robot` ([notebook/autolabel-push/](../notebook/autolabel-push/)), written, not run. It needs the frames uploaded as private dataset `robot-frames` (contents of `data/robot/`). YOLO-World x plus `s_f0`: negatives where YOLO-World sees nothing, labels where both agree, the rest skipped; check `preview.jpg`. Next, not written: a train step that adds the output, with whole sessions held out for val.
 
 ## Risks
 - Scores are measured on simulated or found ESP32 images until the model runs on the real robot. The match is unknown.
