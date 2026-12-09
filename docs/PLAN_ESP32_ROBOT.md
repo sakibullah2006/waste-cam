@@ -9,20 +9,41 @@ Updated 2026-12-09.
 | 1. Find ESP32 data | Done: [DATA_SOURCES.md](DATA_SOURCES.md). Roboflow licences still unverified, so none of those sets are used yet. |
 | 2. Data notebook | Done: Kaggle kernel `data-build` ([notebook/data-build-push/](../notebook/data-build-push/)). |
 | 3. Hard-negative mining | Done (round 1): kernel `hard-negative-mining` ([notebook/mine-push/](../notebook/mine-push/)). 224 hard negatives in `neg_pool`, 18 in val. |
-| 4. Train at 320 | Running: kernel `train-320` ([notebook/train-push/](../notebook/train-push/)), pushed 2026-12-09. Runs `yolo11s` freeze 0 and 10, and `yolo11m` freeze 0. |
-| 5. Score | Built into `train-320`; waiting for its output. |
-| 6. Repeat | Not started. |
+| 4. Train at 320 | Done (round 1): kernel `train-320` ([notebook/train-push/](../notebook/train-push/)). Trained `yolo11s` freeze 0 and 10, `yolo11m` freeze 0 on 4156 positives plus 15% backgrounds (224 hard, 509 easy). Weights in private dataset `train-320-weights`. |
+| 5. Score | Done (round 1), results below. `s_f0` (`yolo11s`, freeze 0) is the pick for both servers. |
+| 6. Repeat | Next: mine again with `best_s_f0.pt`, retrain `s_f0` only (set `SKIP_TRAIN = False`). |
 | 7. Server code | Mostly done in `guards.py`: newest-frame reader, floor area (`--floor-y`), person filter, ByteTrack with `--min-frames 3`, `agnostic_nms`, `max_det=5`, `--no-guards`. `run.py` exports OpenVINO on first run. Not yet tested on a real ESP32 stream. |
-| 8. Deploy `--conf` | Waiting for step 5. |
+| 8. Deploy `--conf` | Proposed 0.4 for `s_f0` (precision 0.64, recall 0.23, 0.11 false boxes per image before the guards). Confirm on real ESP32 frames. |
 
-Baseline to beat, `best_v1.pt` at imgsz 320 on `bg_only` (168 images, Kaggle output):
+## Round 1 results (Kaggle, `train-320` version 2, 2026-12-09)
 
-| conf | false boxes per image | images with a box |
-|---|---|---|
-| 0.25 | 0.387 | 31% |
-| 0.4 | 0.143 | 14% |
-| 0.5 | 0.101 | 10% |
-| 0.6 | 0.054 | 5% |
+`bg_only` false boxes per image (168 images, all should be empty):
+
+| model | imgsz | @0.25 | @0.4 | @0.5 | @0.6 |
+|---|---|---|---|---|---|
+| `best_v1.pt` | 960 | 1.357 | 0.667 | 0.429 | 0.286 |
+| `best_v1.pt` | 320 | 0.387 | 0.143 | 0.101 | 0.054 |
+| `s_f0` | 320 | 0.220 | 0.107 | 0.071 | 0.048 |
+| `s_f10` | 320 | 0.125 | 0.071 | 0.054 | 0.042 |
+| `m_f0` | 320 | 0.238 | 0.113 | 0.071 | 0.042 |
+
+Test split (263 images, 474 objects, ESP32-degraded), precision/recall per conf:
+
+| model | imgsz | mAP50 | mAP50-95 | @0.25 | @0.4 | @0.5 | @0.6 |
+|---|---|---|---|---|---|---|---|
+| `best_v1.pt` | 960 | 0.016 | 0.009 | 0.10/0.07 | 0.09/0.03 | 0.09/0.02 | 0.07/0.01 |
+| `best_v1.pt` | 320 | 0.039 | 0.026 | 0.19/0.05 | 0.31/0.04 | 0.34/0.03 | 0.30/0.01 |
+| `s_f0` | 320 | 0.315 | 0.211 | 0.54/0.31 | 0.64/0.23 | 0.72/0.20 | 0.79/0.15 |
+| `s_f10` | 320 | 0.265 | 0.166 | 0.50/0.28 | 0.62/0.22 | 0.65/0.17 | 0.72/0.13 |
+| `m_f0` | 320 | 0.329 | 0.217 | 0.57/0.29 | 0.67/0.22 | 0.73/0.19 | 0.81/0.15 |
+
+Findings:
+- `best_v1.pt` barely works on ESP32-style images, and is worse at 960 than at 320.
+- `s_f0` cuts false boxes by about 43% at conf 0.25 and finds about 6 times as many items as `best_v1.pt`. At conf 0.5 and above the false-box gap is within 1-2 boxes over 168 images, which is noise.
+- `m_f0` is no better than `s_f0` for twice the size, so the GPU server uses `s_f0` too.
+- `s_f10` makes the fewest false boxes but finds fewer items; at equal recall it is about even with `s_f0`.
+- Recall is low (0.31 at conf 0.25). Part of it is objects too small at 320x240.
+- This test split is not the old 123-image one, so these mAP values do not compare with the README.
 
 ## Problem
 The model labels skin, clothes, people and other objects as `paper` or `plastic`. Causes (details in [RESEARCH_FALSE_POSITIVES.md](RESEARCH_FALSE_POSITIVES.md)):
