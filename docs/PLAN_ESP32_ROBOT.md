@@ -11,7 +11,7 @@ Updated 2026-12-09.
 | 3. Hard-negative mining | Done (round 1): kernel `hard-negative-mining` ([notebook/mine-push/](../notebook/mine-push/)). 224 hard negatives in `neg_pool`, 18 in val. |
 | 4. Train at 320 | Done (round 1): kernel `train-320` ([notebook/train-push/](../notebook/train-push/)). Trained `yolo11s` freeze 0 and 10, `yolo11m` freeze 0 on 4156 positives plus 15% backgrounds (224 hard, 509 easy). Weights in private dataset `train-320-weights`. |
 | 5. Score | Done (round 1), results below. `s_f0` (`yolo11s`, freeze 0) is the pick for both servers. |
-| 6. Repeat | Next: mine again with `best_s_f0.pt`, retrain `s_f0` only (set `SKIP_TRAIN = False`). |
+| 6. Repeat | Done (round 2), results below. Mined with the union of `best_v1.pt` and `best_s_f0.pt` (341 hard negatives in `neg_pool`, 25 in val) and retrained `s_f0` as `s_f0_r2`. No clear gain, so `s_f0` round 1 stays the pick. Round 2 weights are not in a Kaggle dataset yet. Next: stop mining, or enlarge the pool by re-running `data-build` with bigger `N_OI_PER_CLASS` / `N_FLOOR` (`neg_pool` has 744 empty images, 341 already used). |
 | 7. Server code | Mostly done in `guards.py`: newest-frame reader, floor area (`--floor-y`), person filter, ByteTrack with `--min-frames 3`, `agnostic_nms`, `max_det=5`, `--no-guards`. `run.py` exports OpenVINO on first run. Not yet tested on a real ESP32 stream. |
 | 8. Deploy `--conf` | Proposed 0.4 for `s_f0` (precision 0.64, recall 0.23, 0.11 false boxes per image before the guards). Confirm on real ESP32 frames. |
 
@@ -44,6 +44,24 @@ Findings:
 - `s_f10` makes the fewest false boxes but finds fewer items; at equal recall it is about even with `s_f0`.
 - Recall is low (0.31 at conf 0.25). Part of it is objects too small at 320x240.
 - This test split is not the old 123-image one, so these mAP values do not compare with the README.
+
+## Round 2 results (Kaggle, `train-320` version 3, 2026-12-09)
+
+`bg_only` false boxes per image (168 images, all should be empty):
+
+| model | imgsz | @0.25 | @0.4 | @0.5 | @0.6 |
+|---|---|---|---|---|---|
+| `best_v1.pt` | 320 | 0.387 | 0.143 | 0.101 | 0.054 |
+| `s_f0` round 1 | 320 | 0.220 | 0.107 | 0.071 | 0.048 |
+| `s_f0_r2` | 320 | 0.268 | 0.089 | 0.060 | 0.030 |
+
+Test split (263 images): `s_f0` round 1 mAP50 0.315, mAP50-95 0.211, P/R@0.4 0.64/0.23. `s_f0_r2` mAP50 0.290, mAP50-95 0.183, P/R@0.4 0.59/0.22.
+
+Findings:
+- `s_f0_r2` has fewer false boxes at conf 0.4 and above, but more at 0.25, and lower mAP and precision.
+- The differences are within noise on 168 `bg_only` images. Val now holds 25 hard negatives instead of 18, so the two rounds are not strictly comparable.
+- No clear gain from round 2. Do not call `s_f0_r2` better; `s_f0` round 1 is the safer pick unless more evidence shows otherwise.
+- All scores are on simulated, degraded images, not the real robot camera.
 
 ## Problem
 The model labels skin, clothes, people and other objects as `paper` or `plastic`. Causes (details in [RESEARCH_FALSE_POSITIVES.md](RESEARCH_FALSE_POSITIVES.md)):
