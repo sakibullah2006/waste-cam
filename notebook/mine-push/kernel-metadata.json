@@ -8,7 +8,8 @@
  "enable_gpu": true,
  "enable_internet": true,
  "dataset_sources": [
-  "sakibullah1210/garbage-weights-1"
+  "sakibullah1210/garbage-weights-1",
+  "sakibullah1210/train-320-weights"
  ],
  "kernel_sources": [
   "sakibullah1210/data-build"
