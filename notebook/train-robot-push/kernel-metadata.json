@@ -1,0 +1,19 @@
+{
+ "id": "sakibullah1210/train-robot",
+ "title": "train-robot",
+ "code_file": "train-robot.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [
+  "sakibullah1210/garbage-weights-1",
+  "sakibullah1210/train-320-weights"
+ ],
+ "kernel_sources": [
+  "sakibullah1210/data-build",
+  "sakibullah1210/hard-negative-mining",
+  "sakibullah1210/auto-label-robot"
+ ]
+}
