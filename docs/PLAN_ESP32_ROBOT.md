@@ -115,7 +115,7 @@ Rules for every source: check the licence before it goes into the published data
 8. **Pick deploy `--conf`** from the precision/recall curve, not from val at 0.001.
 
 ## Optional, off by default: robot capture
-`capture.py` saves one frame every few seconds from the live stream while the robot drives. No labelling by the owner: frames where a large detector sees no paper or plastic become negatives, the rest get rough auto-labels. Real ESP32 frames would raise accuracy more than anything else. Not started; owner has not answered this yet.
+`capture.py --session <name> --cam http://<ip>:81/stream` saves one frame every 3 s (skips near-duplicates) to `data/robot/<session>/` (git-ignored). Tested on a fake stream only. Next, not written: a Kaggle notebook that auto-labels the frames (large detector, negatives where it sees nothing) and a train step that adds them, with whole sessions held out for val.
 
 ## Risks
 - Scores are measured on simulated or found ESP32 images until the model runs on the real robot. The match is unknown.
