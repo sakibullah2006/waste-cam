@@ -56,6 +56,7 @@ Always on Kaggle, never locally (see `AGENTS.md`). Use `notebook/garbage-model-k
 Local runs are limited to the webcam demos below.
 
 ## Run (CPU)
+Current model is `weights/best_s_f0.pt` at imgsz 320; see [docs/USING_S_F0.md](docs/USING_S_F0.md). The defaults below are for the older `best_v1.pt`.
 ```bash
 uv run run.py                       # --cam 0, --imgsz 416, --conf 0.4
 uv run run.py --conf 0.6            # fewer false boxes
