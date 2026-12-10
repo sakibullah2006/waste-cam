@@ -35,17 +35,11 @@ uv sync            # CPU-only torch, ultralytics, openvino, opencv
 ```
 
 ### Get the weights
-`weights/*.pt` is git-ignored (only the old `best_v1.pt`/`best_v2.pt` are in git), so the clone does not include `best_s_f0.pt`. Either:
-- copy `best_s_f0.pt` from whoever trained it into `weights/best_s_f0.pt`, or
-- download it (needs the `sakibullah1210` Kaggle login in `~/.kaggle/kaggle.json`, because the dataset is private):
-  ```bash
-  kaggle datasets download sakibullah1210/train-320-weights -f best_s_f0.pt -p weights --unzip
-  ```
-
-Check it is the right file (size 19,137,498 bytes, SHA-1 `b0b2142ef63293bfb1bc5dbd2c8d87d0eb581d30`):
+`weights/best_s_f0.pt` is tracked in git (about 18 MB), so the clone already has it. Check it is the right file (size 19,137,498 bytes, SHA-1 `b0b2142ef63293bfb1bc5dbd2c8d87d0eb581d30`):
 ```bash
 sha1sum weights/best_s_f0.pt
 ```
+Other weights from the same training run (`best_s_f10.pt`, `best_m_f0.pt`) are only in the private Kaggle dataset `sakibullah1210/train-320-weights`. You do not need them: `s_f0` was the best pick.
 
 ### Person model (used by the guards)
 The guards load a second small model, `yolo11n.pt`, to find people. It is not in the repo. On the first run with guards, Ultralytics downloads it into the current folder, so you need internet once. To avoid the download, copy `yolo11n.pt` into the folder you run from, or run with `--no-guards`.
